@@ -53,7 +53,7 @@ The module boundaries that carry a rule (the rest is `ls src/uv_upsync/`):
 
 `just --list` and `CONTRIBUTING.md` carry the recipe table; CI runs the same recipes, so a green `just check` locally means a green CI. One thing the table does not say:
 
-- `just update` runs `uv run uv-upsync` against this repo, so it uses the working tree's own version of the tool
+- `just update` runs `uvx uv-upsync@latest` against this repo, so it uses the latest published release of the tool, not the working tree. `just audit` includes `zizmor` over `.github/workflows`, which must report zero findings
 
 Run the CLI itself with `uv run uv-upsync ...` (entry point `uv_upsync.__main__:main`).
 
