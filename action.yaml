@@ -34,8 +34,11 @@ runs:
       id: upsync
       shell: bash
       working-directory: ${{ inputs.working-directory }}
+      env:
+        UPSYNC_ARGS: ${{ inputs.args }}
+        UPSYNC_VERSION: ${{ inputs.version }}
       run: |
-        summary="$(uvx ${{ inputs.version != '' && format('uv-upsync@{0}', inputs.version) || 'uv-upsync' }} ${{ inputs.args }})"
+        summary="$(uvx "uv-upsync${UPSYNC_VERSION:+@$UPSYNC_VERSION}" $UPSYNC_ARGS)"
         status=$?
         printf '%s\n' "$summary"
         {
