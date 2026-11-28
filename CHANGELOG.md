@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.4] - 2026-11-28
+
+### Bug fixes
+
+- **action**: Pass inputs through env to prevent template injection
+
+### Build
+
+- **just**: Audit the whole repository with zizmor
+- **deps**: Upgrade python dependencies
+- **justfile**: Add workflow audit and refresh recipes
+
+### CI/CD
+
+- Harden workflows with zizmor and test on all pythons
+
+### Documentation
+
+- Describe workflow audit, refresh and test matrix
+
 ## [2.4.3] - 2026-11-20
 
 ### Build
@@ -28,6 +48,10 @@ All notable changes to this project will be documented in this file.
 ### Miscellaneous
 
 - Put docstring summaries on the first line
+
+### Release
+
+- V2.4.3
 
 ## [2.4.2] - 2026-09-20
 
