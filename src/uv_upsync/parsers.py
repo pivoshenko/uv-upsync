@@ -253,7 +253,7 @@ def collect_package_names(
     """Collect the canonical names of packages that are candidates for an update."""
     names: set[str] = set()
     for specifier in dependency_specifiers:
-        requirement = _candidate_requirement(specifier, exclude, only)
+        requirement = _candidate_requirement(specifier, exclude, only, log_skips=False)
         if requirement is not None and upgradable_specifier(requirement) is not None:
             names.add(canonicalize_name(requirement.name))
     return names
@@ -272,7 +272,7 @@ def plan_updates(  # noqa: PLR0913
     updates: list[Update] = []
     for label, array in dependency_groups:
         for index, specifier in enumerate(array):
-            requirement = _candidate_requirement(specifier, exclude, only)
+            requirement = _candidate_requirement(specifier, exclude, only, log_skips=True)
             if requirement is None:
                 continue
 
@@ -347,20 +347,24 @@ def _candidate_requirement(
     specifier: object,
     exclude: tuple[str, ...],
     only: frozenset[str],
+    *,
+    log_skips: bool,
 ) -> Requirement | None:
     if isinstance(specifier, items.InlineTable) or not isinstance(specifier, str):
         return None
 
     requirement = parse_requirement(specifier)
     if requirement is None:
-        logger.skip(f"Skipping {specifier!r} (not a valid specifier)")
+        if log_skips:
+            logger.skip(f"Skipping {specifier!r} (not a valid specifier)")
         return None
 
     canonical_name = canonicalize_name(requirement.name)
     if requirement.name in exclude or canonical_name in {
         canonicalize_name(name) for name in exclude
     }:
-        logger.skip(f"Skipping {specifier} (excluded)")
+        if log_skips:
+            logger.skip(f"Skipping {specifier} (excluded)")
         return None
 
     if only and canonical_name not in only:
