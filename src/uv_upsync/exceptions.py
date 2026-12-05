@@ -19,3 +19,11 @@ class UVCommandError(BaseError):
         self.returncode = returncode
         self.stdout = stdout
         self.stderr = stderr
+
+
+class PackageIndexError(BaseError):
+    """Raised when the package index cannot answer for a package, other than a 404."""
+
+    def __init__(self, name: str, cause: Exception) -> None:
+        super().__init__(f"Failed to fetch versions for {name}: {cause}")
+        self.name = name

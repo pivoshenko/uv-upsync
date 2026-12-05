@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import typing
 
 import httpx
@@ -9,6 +10,7 @@ import pytest
 
 from packaging.version import Version
 
+from uv_upsync import exceptions
 from uv_upsync import pypi
 
 
@@ -47,11 +49,12 @@ def test_index_url_from_pyproject(pyproject: dict, expected: str | None) -> None
     assert pypi.index_url_from_pyproject(pyproject) == expected
 
 
-def _mock_response(mocker: MockerFixture, versions: list[str]) -> typing.Any:  # noqa: ANN401
-    response = mocker.Mock(spec=httpx.Response)
-    response.json.return_value = {"versions": versions}
-    response.raise_for_status.return_value = None
-    return response
+def _response(status: int, content: bytes = b"{}") -> httpx.Response:
+    return httpx.Response(status, content=content, request=httpx.Request("GET", "https://x/"))
+
+
+def _versions_response(versions: list[str]) -> httpx.Response:
+    return _response(200, json.dumps({"versions": versions}).encode())
 
 
 def test_fetch_versions_returns_sorted_parsed_versions(mocker: MockerFixture) -> None:
@@ -59,7 +62,7 @@ def test_fetch_versions_returns_sorted_parsed_versions(mocker: MockerFixture) ->
     mocker.patch.object(
         client._client,
         "get",
-        return_value=_mock_response(mocker, ["1.1.0", "1.0.0", "not-a-version", "2.0.0"]),
+        return_value=_versions_response(["1.1.0", "1.0.0", "not-a-version", "2.0.0"]),
     )
 
     assert client.fetch_versions("Some-Package") == [
@@ -73,7 +76,7 @@ def test_fetch_versions_returns_sorted_parsed_versions(mocker: MockerFixture) ->
 def test_fetch_versions_uses_canonical_name_in_url(mocker: MockerFixture) -> None:
     client = pypi.PyPIClient()
     mock_get = mocker.patch.object(
-        client._client, "get", return_value=_mock_response(mocker, ["1.2.3"])
+        client._client, "get", return_value=_versions_response(["1.2.3"])
     )
 
     client.fetch_versions("Coverage")
@@ -84,7 +87,7 @@ def test_fetch_versions_uses_canonical_name_in_url(mocker: MockerFixture) -> Non
 def test_fetch_versions_caches_results(mocker: MockerFixture) -> None:
     client = pypi.PyPIClient()
     mock_get = mocker.patch.object(
-        client._client, "get", return_value=_mock_response(mocker, ["1.0.0"])
+        client._client, "get", return_value=_versions_response(["1.0.0"])
     )
 
     assert client.fetch_versions("pkg") == [Version("1.0.0")]
@@ -96,7 +99,7 @@ def test_fetch_versions_caches_results(mocker: MockerFixture) -> None:
 def test_fetch_versions_no_cache(mocker: MockerFixture) -> None:
     client = pypi.PyPIClient(no_cache=True)
     mock_get = mocker.patch.object(
-        client._client, "get", return_value=_mock_response(mocker, ["1.0.0"])
+        client._client, "get", return_value=_versions_response(["1.0.0"])
     )
 
     client.fetch_versions("pkg")
@@ -115,14 +118,41 @@ def test_fetch_versions_offline_returns_empty(mocker: MockerFixture) -> None:
     client.close()
 
 
-def test_fetch_versions_http_error_returns_empty(mocker: MockerFixture) -> None:
+def test_fetch_versions_missing_package_warns_and_returns_empty(mocker: MockerFixture) -> None:
     client = pypi.PyPIClient()
-    response = mocker.Mock(spec=httpx.Response)
-    response.raise_for_status.side_effect = httpx.HTTPError("boom")
-    mocker.patch.object(client._client, "get", return_value=response)
-    mocker.patch("uv_upsync.logging.Logger.warning")
+    mocker.patch.object(client._client, "get", return_value=_response(404))
+    mock_warning = mocker.patch("uv_upsync.logging.Logger.warning")
 
     assert client.fetch_versions("pkg") == []
+    assert "Failed to fetch versions for pkg" in mock_warning.call_args[0][0]
+    client.close()
+
+
+@pytest.mark.parametrize(
+    ("outcome", "cause"),
+    [
+        (_response(401), "401 Unauthorized"),
+        (_response(403), "403 Forbidden"),
+        (_response(500), "500 Internal Server Error"),
+        (_response(200, b"<html>not json</html>"), "Expecting value"),
+        (httpx.ConnectError("connection refused"), "connection refused"),
+    ],
+)
+def test_fetch_versions_index_failure_raises(
+    mocker: MockerFixture, outcome: httpx.Response | Exception, cause: str
+) -> None:
+    client = pypi.PyPIClient()
+    if isinstance(outcome, Exception):
+        mocker.patch.object(client._client, "get", side_effect=outcome)
+    else:
+        mocker.patch.object(client._client, "get", return_value=outcome)
+
+    with pytest.raises(
+        exceptions.PackageIndexError, match="Failed to fetch versions for pkg: "
+    ) as exc_info:
+        client.fetch_versions("pkg")
+
+    assert cause in str(exc_info.value)
     client.close()
 
 

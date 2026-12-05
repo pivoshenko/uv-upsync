@@ -23,6 +23,7 @@ from packaging.version import InvalidVersion
 from packaging.version import Version
 
 from uv_upsync import __version__
+from uv_upsync import exceptions
 from uv_upsync import logging
 
 
@@ -121,11 +122,15 @@ class PyPIClient:
         url = f"{self._index_url}/{canonical_name}/"
         try:
             response = self._client.get(url)
+            # A 404 means the index does not host the package, which is legitimate
+            # when it lives on another index; anything else means we cannot see it
+            if response.status_code == httpx.codes.NOT_FOUND:
+                logger.warning(f"Failed to fetch versions for {canonical_name}: not found at {url}")
+                return []
             response.raise_for_status()
             payload = response.json()
         except (httpx.HTTPError, ValueError) as exception:
-            logger.warning(f"Failed to fetch versions for {canonical_name}: {exception}")
-            return []
+            raise exceptions.PackageIndexError(canonical_name, exception) from exception
 
         versions: list[Version] = []
         for raw in payload.get("versions", []):
