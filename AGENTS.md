@@ -57,6 +57,8 @@ The module boundaries that carry a rule (the rest is `ls src/uv_upsync/`):
 
 Run the CLI itself with `uv run uv-upsync ...` (entry point `uv_upsync.__main__:main`).
 
+To prove a behavior change end to end, use the `verify-uv-upsync` skill (`.claude/skills/verify-uv-upsync/`). It drives the working-tree binary against a disposable fixture project and a local PEP 691 index, and `features/` maps each user-facing flag to a recipe. Never try the CLI out in the repo root: it rewrites this repo's own `pyproject.toml` and `uv.lock`.
+
 ## Conventions
 
 - Module docstrings follow the house phrasing `"""Module that contains ..."""`. Docstrings take sentence punctuation; code comments never end with a period
