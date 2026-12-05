@@ -63,23 +63,24 @@ This repo needs [uv](https://docs.astral.sh/uv), which manages Python 3.14 for y
 
 This project uses [`just`](https://github.com/casey/just) as its task runner. Run `just --list` for the full set; these are the ones you need day to day:
 
-| Command                 | What it does                                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `just install`          | Runs `install-package`                                                                                                               |
-| `just install-package`  | Installs every dependency group and extra into the project virtualenv                                                                |
-| `just format`           | Runs `format-package`                                                                                                                |
-| `just format-package`   | Rewrites the sources in place: applies ruff's safe fixes, including its pyupgrade rules for Python 3.10+, and formatting             |
-| `just lint`             | Runs `lint-package`                                                                                                                  |
-| `just lint-package`     | Lints the project with ruff and type-checks it with ty, without changing any file                                                    |
-| `just audit`            | Runs `audit-package` and `audit-workflows`                                                                                           |
-| `just audit-package`    | Checks the dependencies for known vulnerabilities with uv                                                                            |
-| `just audit-workflows`  | Audits the GitHub Actions workflows with zizmor                                                                                      |
-| `just test`             | Runs `test-package`                                                                                                                  |
-| `just test-package`     | Runs the test suite                                                                                                                  |
-| `just check`            | Runs `lint`, `audit` then `test` in sequence                                                                                         |
-| `just refresh`          | Runs `install`, `update`, `format`, then `check`                                                                                     |
-| `just update`           | Runs `update-package`                                                                                         |
-| `just update-package`   | Refreshes the lockfile to the latest resolvable versions, then raises the dependency lower bounds in `pyproject.toml` with uv-upsync |
+| Command                | What it does                                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `just install`         | Runs `install-package`                                                                                                               |
+| `just install-package` | Installs every dependency group and extra into the project virtualenv                                                                |
+| `just format`          | Runs `format-package`                                                                                                                |
+| `just format-package`  | Rewrites the sources in place: applies ruff's safe fixes, including its pyupgrade rules for Python 3.10+, and formatting             |
+| `just lint`            | Runs `lint-package`                                                                                                                  |
+| `just lint-package`    | Lints the project with ruff and type-checks it with ty, without changing any file                                                    |
+| `just audit`           | Runs `audit-package`, `audit-leaks` and `audit-workflows`                                                                            |
+| `just audit-package`   | Checks the dependencies for known vulnerabilities with uv                                                                            |
+| `just audit-leaks`     | Scans the git history for leaked secrets with betterleaks                                                                            |
+| `just audit-workflows` | Audits the GitHub Actions workflows with zizmor                                                                                      |
+| `just test`            | Runs `test-package`                                                                                                                  |
+| `just test-package`    | Runs the test suite                                                                                                                  |
+| `just check`           | Runs `lint`, `audit` then `test` in sequence                                                                                         |
+| `just refresh`         | Runs `install`, `update`, `format`, then `check`                                                                                     |
+| `just update`          | Runs `update-package`                                                                                                                |
+| `just update-package`  | Refreshes the lockfile to the latest resolvable versions, then raises the dependency lower bounds in `pyproject.toml` with uv-upsync |
 
 1. Fork the repository and clone your fork locally
 2. Create a branch using the naming pattern described below
@@ -94,7 +95,7 @@ Workflows live in `.github/workflows`:
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| CI | Push to `main`, pull requests, `workflow_dispatch` | Three jobs on `ubuntu-24.04-arm`: `ci-workflows` checks out the repository and audits the workflows with zizmor; the other two install `just` and uv and the project dependencies, then run the `*-package` recipes: `ci-package` pinned to Python 3.14 lints and type-checks the project and audits the locked dependencies; `test-package` runs the tests as a matrix over Python 3.10, 3.11, 3.12, 3.13 and 3.14, so the `requires-python` floor is exercised |
+| CI | Push to `main`, pull requests, `workflow_dispatch` | Four jobs on `ubuntu-24.04-arm`: `ci-leaks` checks out the full history, installs `just` and the pinned betterleaks release, verifies its SHA-256 and runs `just audit-leaks`; `ci-workflows` checks out the repository and audits the workflows with zizmor; the other two install `just` and uv and the project dependencies, then run the `*-package` recipes: `ci-package` pinned to Python 3.14 lints and type-checks the project and audits the locked dependencies; `test-package` runs the tests as a matrix over Python 3.10, 3.11, 3.12, 3.13 and 3.14, so the `requires-python` floor is exercised |
 | Release | `workflow_dispatch` (optional `version` input) | Three chained jobs on `ubuntu-24.04-arm`: `tag` takes the version from the `version` input (must be `MAJOR.MINOR.PATCH`) or derives the next one from the commit history with git-cliff, bumps the project version, regenerates `CHANGELOG.md` and pushes the release commit and its tag to `main`, then uploads the release notes as the `notes` artifact; `release` (needs `tag`) publishes the GitHub Release with those notes; `publish-pypi` (needs `tag` and `release`) builds the package and uploads it to PyPI via trusted publishing |
 
 CI must be green before a pull request is merged.
