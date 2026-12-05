@@ -98,8 +98,8 @@ Audited 12 dependencies, all up to date
 | `--index-url <URL>`               | Base URL of the [PEP 691] package index (defaults to the project's uv index or PyPI) |
 | `--offline`                       | Disable network access, using only cached data                                       |
 | `-n`, `--no-cache`                | Avoid reading from or writing to the cache                                           |
-| `--dry-run`                       | Preview the upgrades without writing to `pyproject.toml`                             |
-| `--check`                         | Exit with a non-zero status if any upgrades are available                            |
+| `--dry-run`                       | Preview the upgrades that lock, without writing `pyproject.toml` or `uv.lock`        |
+| `--check`                         | Exit with a non-zero status if any upgrade that locks is available                   |
 | `--strict`                        | Roll back every upgrade and fail if the result does not lock                         |
 | `--no-lock`                       | Write the upgrades without running `uv lock`                                         |
 | `--resolve`                       | When an upgrade does not lock, bump to the latest version that does                  |
@@ -190,7 +190,7 @@ uv-upsync --group test --group docs
 uv-upsync --check
 ```
 
-`--check` writes nothing and exits with a non-zero status when upgrades are available, which makes it easy to wire into a scheduled job or pre-merge gate.
+`--check` writes nothing and exits with status `1` when at least one upgrade is available, which makes it easy to wire into a scheduled job or pre-merge gate. Like `--dry-run`, it tries each upgrade with `uv lock --dry-run`, so an upgrade that cannot resolve is reported as held back and does not fail the check. A package index that cannot be reached is an error (exit code `2`), so the check never passes without seeing the index. Add `--no-lock` to skip the lock trials and count every newer version.
 
 ## Pre-commit
 

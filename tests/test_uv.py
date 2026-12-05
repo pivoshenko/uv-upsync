@@ -50,6 +50,15 @@ def test_lock_offline_appends_flag(mocker: MockerFixture) -> None:
     assert mock_run.call_args[0][0] == ["uv", "lock", "--offline"]
 
 
+def test_lock_dry_run_appends_flag(mocker: MockerFixture) -> None:
+    mock_run = mocker.patch("subprocess.run")
+    mock_run.return_value = mocker.Mock(returncode=0)
+
+    uv.lock(offline=True, dry_run=True)
+
+    assert mock_run.call_args[0][0] == ["uv", "lock", "--offline", "--dry-run"]
+
+
 @pytest.mark.parametrize(
     ("returncode", "stdout", "stderr"),
     [

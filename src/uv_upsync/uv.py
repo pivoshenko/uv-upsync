@@ -13,10 +13,12 @@ if TYPE_CHECKING:
     import pathlib
 
 
-def lock(*, offline: bool = False, cwd: pathlib.Path | None = None) -> None:
+def lock(*, offline: bool = False, dry_run: bool = False, cwd: pathlib.Path | None = None) -> None:
     command = ["uv", "lock"]
     if offline:
         command.append("--offline")
+    if dry_run:
+        command.append("--dry-run")
 
     try:
         subprocess.run(  # noqa: S603

@@ -46,14 +46,16 @@ class Logger:
             return
         self._echo(f"{click.style(verb, fg='green', bold=True)} {message}")
 
-    def update(self, name: str, old_version: str, new_version: str) -> None:
-        """Print a uv-style version bump: `Updated <name> v<old> -> v<new>`."""
+    def update(
+        self, name: str, old_version: str, new_version: str, *, verb: str = "Updated"
+    ) -> None:
+        """Print a uv-style version bump: `<verb> <name> v<old> -> v<new>`."""
         if self.quiet:
             return
         arrow = click.style("->", dim=True)
         old = click.style(f"v{old_version}", fg="cyan")
         new = click.style(f"v{new_version}", fg="cyan")
-        self._echo(f"{click.style('Updated', fg='green', bold=True)} {name} {old} {arrow} {new}")
+        self._echo(f"{click.style(verb, fg='green', bold=True)} {name} {old} {arrow} {new}")
 
     def skip(self, message: str) -> None:
         """Print a dimmed, verbose-only note about a skipped dependency."""

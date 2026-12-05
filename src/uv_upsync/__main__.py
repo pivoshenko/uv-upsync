@@ -124,13 +124,13 @@ def _resolve_filepath(
     "--dry-run",
     is_flag=True,
     default=False,
-    help="Preview the upgrades without writing to pyproject.toml",
+    help="Preview the upgrades that lock, without writing pyproject.toml or uv.lock",
 )
 @click.option(
     "--check",
     is_flag=True,
     default=False,
-    help="Exit with a non-zero status if any upgrades are available",
+    help="Exit with a non-zero status if any upgrade that locks is available",
 )
 @click.option(
     "--strict",
@@ -179,7 +179,7 @@ def _resolve_filepath(
     default="auto",
     help="Control the use of color in output",
 )
-def cli(  # noqa: C901, PLR0913, PLR0915
+def cli(  # noqa: C901, PLR0912, PLR0913, PLR0915
     project: pathlib.Path | None,
     directory: pathlib.Path | None,
     filepath: pathlib.Path | None,
@@ -219,6 +219,7 @@ def cli(  # noqa: C901, PLR0913, PLR0915
         raise click.exceptions.Exit(ERROR_EXIT_CODE)
 
     try:
+        original = filepath.read_bytes()
         with filepath.open() as toml_file:
             pyproject = tomlkit.load(toml_file)
     except (OSError, TOMLKitError) as exception:
@@ -276,38 +277,45 @@ def cli(  # noqa: C901, PLR0913, PLR0915
             raise click.exceptions.Exit(0)
         return
 
-    if check:
-        _report_updates(output_format, updates, [], {}, filepath)
-        logger.warning(f"{len(updates)} {_pluralize(len(updates))} can be upgraded")
-        raise click.exceptions.Exit(1)
-
-    if dry_run:
-        _report_updates(output_format, updates, [], {}, filepath)
-        logger.warning("Dry run enabled, no changes were written to pyproject.toml")
-        return
-
+    preview = check or dry_run
+    applied, held_back, conflicts = updates, [], {}
     if no_lock:
-        _write(pyproject, group, updates, filepath, all_groups=all_groups)
-        _report_updates(output_format, updates, [], {}, filepath)
-        return
+        if not preview:
+            _write(pyproject, group, updates, filepath, all_groups=all_groups)
+    else:
+        # A preview runs the same lock trials as a real run, so it holds back exactly
+        # what a real run would, then puts the original file back untouched
+        try:
+            applied, held_back, conflicts = _apply_with_lock(
+                pyproject,
+                backup,
+                dependency_groups,
+                group,
+                updates,
+                filepath,
+                versions,
+                all_groups=all_groups,
+                offline=offline,
+                dry_run=preview,
+                strict=strict,
+                resolve=resolve,
+                allow_prerelease=prerelease,
+                max_bump=max_bump,
+            )
+        finally:
+            if preview:
+                filepath.write_bytes(original)
 
-    applied, held_back, conflicts = _apply_with_lock(
-        pyproject,
-        backup,
-        dependency_groups,
-        group,
-        updates,
-        filepath,
-        versions,
-        all_groups=all_groups,
-        offline=offline,
-        strict=strict,
-        resolve=resolve,
-        allow_prerelease=prerelease,
-        max_bump=max_bump,
-    )
-    _report_updates(output_format, applied, held_back, conflicts, filepath)
-    if applied:
+    verb = "Would update" if preview else "Updated"
+    _report_updates(output_format, applied, held_back, conflicts, filepath, verb=verb)
+
+    if check:
+        if applied:
+            logger.warning(f"{len(applied)} {_pluralize(len(applied))} can be upgraded")
+            raise click.exceptions.Exit(1)
+    elif dry_run:
+        logger.warning("Dry run enabled, no changes were written to pyproject.toml")
+    elif applied and not no_lock:
         logger.status("Locked", "dependencies")
 
 
@@ -320,21 +328,23 @@ def _emit_structured(
         click.echo(report.render(output_format, updated, held_back), color=False)
 
 
-def _report_updates(
+def _report_updates(  # noqa: PLR0913
     output_format: str,
     updated: list[parsers.Update],
     held_back: list[parsers.Update],
     conflicts: dict[str, list[str]],
     filepath: pathlib.Path,
+    *,
+    verb: str,
 ) -> None:
     if output_format != "text":
         _emit_structured(output_format, updated, held_back)
         return
 
     for update in updated:
-        logger.update(update.name, update.old_version, update.new_version)
+        logger.update(update.name, update.old_version, update.new_version, verb=verb)
     if updated:
-        logger.status("Updated", f"{len(updated)} {_pluralize(len(updated))} in {filepath.name}")
+        logger.status(verb, f"{len(updated)} {_pluralize(len(updated))} in {filepath.name}")
     for update in held_back:
         peers = conflicts.get(update.name)
         reason = f"conflicts with {', '.join(peers)}" if peers else "could not be resolved"
@@ -364,10 +374,11 @@ def _try_lock(  # noqa: PLR0913
     *,
     all_groups: bool,
     offline: bool,
+    dry_run: bool,
 ) -> exceptions.UVCommandError | None:
     _write(pyproject, group, updates, filepath, all_groups=all_groups)
     try:
-        uv.lock(offline=offline, cwd=filepath.parent)
+        uv.lock(offline=offline, dry_run=dry_run, cwd=filepath.parent)
     except exceptions.UVCommandError as exception:
         return exception
     return None
@@ -384,6 +395,7 @@ def _apply_with_lock(  # noqa: PLR0913
     *,
     all_groups: bool,
     offline: bool,
+    dry_run: bool,
     strict: bool,
     resolve: bool,
     allow_prerelease: bool,
@@ -396,7 +408,15 @@ def _apply_with_lock(  # noqa: PLR0913
     subset of upgrades that locks. With `--resolve`, an upgrade that does not lock
     at its latest version is bisected for the highest version that does.
     """
-    error = _try_lock(pyproject, group, updates, filepath, all_groups=all_groups, offline=offline)
+    error = _try_lock(
+        pyproject,
+        group,
+        updates,
+        filepath,
+        all_groups=all_groups,
+        offline=offline,
+        dry_run=dry_run,
+    )
     if error is None:
         return updates, [], {}
 
@@ -413,7 +433,13 @@ def _apply_with_lock(  # noqa: PLR0913
 
     for update in updates:
         error = _try_lock(
-            pyproject, group, [*applied, update], filepath, all_groups=all_groups, offline=offline
+            pyproject,
+            group,
+            [*applied, update],
+            filepath,
+            all_groups=all_groups,
+            offline=offline,
+            dry_run=dry_run,
         )
         if error is None:
             applied.append(update)
@@ -429,6 +455,7 @@ def _apply_with_lock(  # noqa: PLR0913
                 filepath,
                 all_groups=all_groups,
                 offline=offline,
+                dry_run=dry_run,
                 allow_prerelease=allow_prerelease,
                 max_bump=max_bump,
             )
@@ -456,6 +483,7 @@ def _search_compatible(  # noqa: PLR0913
     *,
     all_groups: bool,
     offline: bool,
+    dry_run: bool,
     allow_prerelease: bool,
     max_bump: str | None,
 ) -> parsers.Update | None:
@@ -480,6 +508,7 @@ def _search_compatible(  # noqa: PLR0913
             filepath,
             all_groups=all_groups,
             offline=offline,
+            dry_run=dry_run,
         )
         if error is None:
             best = candidate
