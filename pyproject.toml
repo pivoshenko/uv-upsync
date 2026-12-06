@@ -5,7 +5,7 @@ requires = ["hatchling"]
 [project]
 name = "uv-upsync"
 version = "2.4.4"
-description = "uv-upsync - is a tool for automated dependency updates and version bumping in pyproject.toml."
+description = "A uv-native tool for automated dependency updates and version bumping in pyproject.toml."
 readme = "README.md"
 keywords = [
   "dependencies",
