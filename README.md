@@ -1,7 +1,8 @@
-<h1 align="left">
-  <img src="https://raw.githubusercontent.com/pivoshenko/uv-upsync/main/assets/logo.svg" alt="" height="40" align="left" style="vertical-align: middle; margin-right: 12px;">
-  uv-upsync
-</h1>
+<p align="center">
+  <a href="https://github.com/pivoshenko/uv-upsync">
+    <img alt="uv-upsync - uv tool for automated dependency updates and version bumping in pyproject.toml" src="https://raw.githubusercontent.com/pivoshenko/uv-upsync/main/assets/preview_social_dark.png" width="800" />
+  </a>
+</p>
 
 <p align="left">
   <a href="https://pypi.org/project/uv-upsync">
