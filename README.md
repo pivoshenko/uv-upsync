@@ -32,7 +32,7 @@
 ### Features
 
 - Familiar uv flags (`--project`, `--upgrade-package`, `--all-groups`, `--offline`, `--no-cache`, `--color`), uv-style output and a `uv lock` round-trip with automatic rollback on failure
-- Versions are resolved from the [PEP 691] index configured for your project via `[[tool.uv.index]]`, so private indexes work out of the box
+- Versions are resolved from the [PEP 691] index configured for your project via `[[tool.uv.index]]`, so private indexes work without extra configuration
 - Specifiers are parsed with [`packaging`], the canonical PEP 440/508 implementation, not regular expressions
 - Only lower bounds (`>=`, `>`, `~=`) are raised; pinned (`==`) requirements are never touched
 - Compound specifiers like `>=1.2,<2.0` have their floor raised to the latest version that still satisfies the cap (`<2.0`) and any exclusions (`!=`)
@@ -113,7 +113,7 @@ Audited 12 dependencies, all up to date
 
 ### Resolution
 
-After bumping the specifiers, `uv-upsync` re-locks with `uv`. If the combined upgrade does not resolve, the default **best-effort** mode keeps the largest subset of upgrades that locks and reports which ones were held back, naming the conflicting dependency when it can. A single incompatible dependency never costs you the rest:
+After bumping the specifiers, `uv-upsync` re-locks with `uv`. If the combined upgrade does not resolve, the default **best-effort** mode keeps the largest subset of upgrades that locks and reports which ones were held back, naming the conflicting dependency when it can. One incompatible dependency does not block the other upgrades:
 
 ```console
 $ uv-upsync
@@ -190,7 +190,7 @@ uv-upsync --group test --group docs
 uv-upsync --check
 ```
 
-`--check` writes nothing and exits with status `1` when at least one upgrade is available, which makes it easy to wire into a scheduled job or pre-merge gate. Like `--dry-run`, it tries each upgrade with `uv lock --dry-run`, so an upgrade that cannot resolve is reported as held back and does not fail the check. A package index that cannot be reached is an error (exit code `2`), so the check never passes without seeing the index. Add `--no-lock` to skip the lock trials and count every newer version.
+`--check` writes nothing and exits with status `1` when at least one upgrade is available, so it can run in a scheduled job or as a pre-merge gate. Like `--dry-run`, it tries each upgrade with `uv lock --dry-run`, so an upgrade that cannot resolve is reported as held back and does not fail the check. A package index that cannot be reached is an error (exit code `2`), so the check never passes without seeing the index. Add `--no-lock` to skip the lock trials and count every newer version.
 
 ## Pre-commit
 

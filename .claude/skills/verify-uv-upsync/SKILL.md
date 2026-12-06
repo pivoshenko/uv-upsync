@@ -7,7 +7,7 @@ description: Drive the working-tree uv-upsync CLI end to end against a disposabl
 
 uv-upsync is a short-lived CLI: it reads `pyproject.toml`, asks a PEP 691 index for versions, rewrites lower bounds, and runs `uv lock`. There is no server to keep alive. Verification means: start a fixture index, give the CLI a throwaway project that points at it, run the real binary, and diff what it changed.
 
-Primary surface is the CLI. The pre-commit hooks (`.pre-commit-hooks.yaml`) run the same binary with no arguments or `--check` in the project dir, so a CLI drive in the fixture covers them. The GitHub Action (`action.yaml`) runs the published release through `uvx` on a runner and cannot be driven locally. Never report it as verified from a CLI run.
+The CLI is the main entry point. The pre-commit hooks (`.pre-commit-hooks.yaml`) run the same binary with no arguments or `--check` in the project dir, so a CLI drive in the fixture covers them. The GitHub Action (`action.yaml`) runs the published release through `uvx` on a runner and cannot be driven locally. Never report it as verified from a CLI run.
 
 ## Hard Rules
 

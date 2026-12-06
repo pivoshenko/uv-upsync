@@ -4,7 +4,7 @@
 
 A single-command CLI that raises the **lower bounds of dependency specifiers in `pyproject.toml`** to the latest published versions, then re-locks with `uv`.
 
-The distinction that defines the whole project: `uv lock --upgrade` refreshes the **lockfile** but leaves `httpx>=0.24.0` written as `>=0.24.0` forever. `uv-upsync` rewrites the human-authored bound in `pyproject.toml` itself, and does so surgically - only the version token is replaced, so operators, extras, environment markers, spacing and comments survive verbatim.
+The core distinction: `uv lock --upgrade` refreshes the **lockfile** but leaves `httpx>=0.24.0` written as `>=0.24.0` forever. `uv-upsync` rewrites the human-authored bound in `pyproject.toml` itself and replaces only the version token, so operators, extras, environment markers, spacing and comments survive verbatim.
 
 Published to PyPI as `uv-upsync`. `README.md` owns the option table, the `[tool.uv-upsync]` keys and the usage examples.
 
@@ -45,7 +45,7 @@ __main__.cli
 
 The module boundaries that carry a rule (the rest is `ls src/uv_upsync/`):
 
-- `__main__.py` owns the entire click command surface - every flag is declared there - plus the write/lock/rollback orchestration
+- `__main__.py` declares every click option and owns the write/lock/rollback orchestration
 - `parsers.py` owns all TOML and specifier logic: group iteration, requirement parsing, eligibility, bump policy, surgical rewrite, conflict extraction from uv's stderr
 - `report.py` is JSON and Markdown renderers only - text output belongs to `logging.Logger`, not to this module
 
