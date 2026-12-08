@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.5.0] - 2026-12-07
+## [2.5.0] - 2026-12-08
 
 ### Bug fixes
 
@@ -41,6 +41,10 @@ All notable changes to this project will be documented in this file.
 - **skills**: Add verify-uv-upsync skill
 - Align editorconfig indentation with justfile and python
 - Align gitignore with github/gitignore templates
+
+### Release
+
+- V2.5.0
 
 ## [2.4.4] - 2026-11-28
 
