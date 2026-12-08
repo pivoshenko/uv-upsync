@@ -2,6 +2,46 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.5.0] - 2026-12-07
+
+### Bug fixes
+
+- **parsers**: Log each skipped specifier only once
+- **pypi**: Fail when the package index cannot be reached
+
+### Build
+
+- Reword the package description
+- **just**: Trim the justfile to the base recipe set
+- **just**: Scan git history for leaks with betterleaks
+- **deps**: Bump ty to 1.2.0
+
+### CI/CD
+
+- Add betterleaks secret scan job
+- **release**: Align gh release create flags
+
+### Design
+
+- **assets**: Add the social preview card
+
+### Documentation
+
+- **readme**: Center the badges under the social preview card
+- **readme**: Shrink the social preview card
+- Tighten prose and fix stale lines in docs
+- Document the audit-leaks recipe
+
+### Features
+
+- **cli**: Run lock trials in --check and --dry-run
+
+### Miscellaneous
+
+- **skills**: Add verify-uv-upsync skill
+- Align editorconfig indentation with justfile and python
+- Align gitignore with github/gitignore templates
+
 ## [2.4.4] - 2026-11-28
 
 ### Bug fixes
@@ -21,6 +61,10 @@ All notable changes to this project will be documented in this file.
 ### Documentation
 
 - Describe workflow audit, refresh and test matrix
+
+### Release
+
+- V2.4.4
 
 ## [2.4.3] - 2026-11-20
 
