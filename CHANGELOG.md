@@ -6,39 +6,39 @@ All notable changes to this project will be documented in this file.
 
 ### Bug fixes
 
-- **parsers**: Log each skipped specifier only once
-- **pypi**: Fail when the package index cannot be reached
+- [parsers] Log each skipped specifier only once
+- [pypi] Fail when the package index cannot be reached
 
 ### Build
 
 - Reword the package description
-- **just**: Trim the justfile to the base recipe set
-- **just**: Scan git history for leaks with betterleaks
-- **deps**: Bump ty to 1.2.0
+- [just] Trim the justfile to the base recipe set
+- [just] Scan git history for leaks with betterleaks
+- [deps] Bump ty to 1.2.0
 
 ### CI/CD
 
 - Add betterleaks secret scan job
-- **release**: Align gh release create flags
+- [release] Align gh release create flags
 
 ### Design
 
-- **assets**: Add the social preview card
+- [assets] Add the social preview card
 
 ### Documentation
 
-- **readme**: Center the badges under the social preview card
-- **readme**: Shrink the social preview card
+- [readme] Center the badges under the social preview card
+- [readme] Shrink the social preview card
 - Tighten prose and fix stale lines in docs
 - Document the audit-leaks recipe
 
 ### Features
 
-- **cli**: Run lock trials in --check and --dry-run
+- [cli] Run lock trials in --check and --dry-run
 
 ### Miscellaneous
 
-- **skills**: Add verify-uv-upsync skill
+- [skills] Add verify-uv-upsync skill
 - Align editorconfig indentation with justfile and python
 - Align gitignore with github/gitignore templates
 
@@ -50,13 +50,13 @@ All notable changes to this project will be documented in this file.
 
 ### Bug fixes
 
-- **action**: Pass inputs through env to prevent template injection
+- [action] Pass inputs through env to prevent template injection
 
 ### Build
 
-- **just**: Audit the whole repository with zizmor
-- **deps**: Upgrade python dependencies
-- **justfile**: Add workflow audit and refresh recipes
+- [just] Audit the whole repository with zizmor
+- [deps] Upgrade python dependencies
+- [justfile] Add workflow audit and refresh recipes
 
 ### CI/CD
 
@@ -74,13 +74,13 @@ All notable changes to this project will be documented in this file.
 
 ### Build
 
-- **justfile**: Split recipes into package parts
-- **deps**: Upgrade python dependencies
-- **justfile**: Add an audit recipe for known dependency vulnerabilities
+- [justfile] Split recipes into package parts
+- [deps] Upgrade python dependencies
+- [justfile] Add an audit recipe for known dependency vulnerabilities
 - Standardize the pyproject configuration
 - Standardize just recipes
 - Drop pyupgrade in favor of ruff
-- **deps**: Update dependencies
+- [deps] Update dependencies
 
 ### CI/CD
 
@@ -107,7 +107,7 @@ All notable changes to this project will be documented in this file.
 
 - Import Self from typing-extensions for python 3.10
 - Import Self under TYPE_CHECKING to restore Python 3.10 support
-- **commands**: Widen write_dl rows annotation to Iterable
+- [commands] Widen write_dl rows annotation to Iterable
 
 ### Build
 
@@ -115,9 +115,9 @@ All notable changes to this project will be documented in this file.
 - Update dependencies
 - Update dependencies
 - Update dependencies
-- **deps**: Update dependency lockfile
-- **deps**: Update dependencies
-- **deps**: Update dependencies
+- [deps] Update dependency lockfile
+- [deps] Update dependencies
+- [deps] Update dependencies
 
 ### CI/CD
 
@@ -139,7 +139,7 @@ All notable changes to this project will be documented in this file.
 - Use absolute raw url for logo and refresh version notes
 - Rewrite CLAUDE.md from scratch
 - Regenerate CLAUDE.md and add AGENTS.md
-- **release**: Drop trusted publishing header comments
+- [release] Drop trusted publishing header comments
 - Add pull request template
 - Shorten module docstring to fit the line-length limit
 - Regenerate CLAUDE.md
@@ -147,23 +147,23 @@ All notable changes to this project will be documented in this file.
 - Normalize module and package docstrings
 - Normalize punctuation and drop AI-flavored phrasing
 - Refresh CLAUDE.md for current justfile + CI shape
-- **ci**: Document required secrets at top of workflow files
+- [ci] Document required secrets at top of workflow files
 
 ### Miscellaneous
 
-- **assets**: Drop svg repo attribution comments
+- [assets] Drop svg repo attribution comments
 - Repository housekeeping
 - Symlink AGENTS.md to CLAUDE.md
 - Remove local pull request template
-- **deps**: Update locked dependencies
+- [deps] Update locked dependencies
 - Update dependency lockfile
 - Add editorconfig
-- **justfile**: Use uv lock --upgrade for update, scope pyupgrade to . excluding .venv
+- [justfile] Use uv lock --upgrade for update, scope pyupgrade to . excluding .venv
 - Standardize justfile recipes and refresh CLAUDE.md
 
 ### Refactor
 
-- **justfile**: Standardize recipe names and ordering
+- [justfile] Standardize recipe names and ordering
 
 ### Release
 
@@ -199,7 +199,7 @@ All notable changes to this project will be documented in this file.
 
 ### Bug fixes
 
-- **ci**: Configure ty python-version to match ruff target
+- [ci] Configure ty python-version to match ruff target
 - Replace singleton metaclass with __new__-based singleton
 
 ### Build
