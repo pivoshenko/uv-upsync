@@ -2,11 +2,16 @@
 
 ## What This Is
 
-A single-command CLI that raises the **lower bounds of dependency specifiers in `pyproject.toml`** to the latest published versions, then re-locks with `uv`.
+A single-command CLI that raises the **lower bounds of dependency specifiers in `pyproject.toml`** to the latest published versions, then re-locks with [uv](https://docs.astral.sh/uv).
 
 The core distinction: `uv lock --upgrade` refreshes the **lockfile** but leaves `httpx>=0.24.0` written as `>=0.24.0` forever. `uv-upsync` rewrites the human-authored bound in `pyproject.toml` itself and replaces only the version token, so operators, extras, environment markers, spacing and comments survive verbatim.
 
-Published to PyPI as `uv-upsync`. `README.md` owns the option table, the `[tool.uv-upsync]` keys and the usage examples.
+Published to [PyPI](https://pypi.org) as `uv-upsync`. `README.md` owns the option table, the `[tool.uv-upsync]` keys and the usage examples.
+
+## Docs
+
+- `CONTRIBUTING.md` - requirements, the [`just`](https://github.com/casey/just) recipe table, branch, commit and pull request rules
+- `docs/deployment/ci_cd.md` - the CI and Release workflows: what each job runs and how a release is tagged and published to PyPI
 
 ## Distribution Surfaces
 
@@ -53,7 +58,7 @@ The module boundaries that carry a rule (the rest is `ls src/uv_upsync/`):
 
 `just --list` and `CONTRIBUTING.md` carry the recipe table; CI runs the same recipes, so a green `just check` locally means a green CI. One thing the table does not say:
 
-- `just update` runs `uvx uv-upsync@latest` against this repo, so it uses the latest published release of the tool, not the working tree. `just audit` includes `zizmor` over `.github/workflows`, which must report zero findings
+- `just update` runs `uvx uv-upsync@latest` against this repo, so it uses the latest published release of the tool, not the working tree. `just audit` includes [`zizmor`](https://github.com/zizmorcore/zizmor) over `.github/workflows`, which must report zero findings
 
 Run the CLI itself with `uv run uv-upsync ...` (entry point `uv_upsync.__main__:main`).
 
@@ -63,10 +68,10 @@ To prove a behavior change end to end, use the `verify-uv-upsync` skill (`.claud
 
 - Module docstrings follow the house phrasing `"""Module that contains ..."""`. Docstrings take sentence punctuation; code comments never end with a period
 - **Tests mirror modules one-to-one** - `tests/test_<module>.py`. Mocking is `pytest-mock`'s `mocker` fixture, never `unittest.mock` directly. `conftest.py` resets `Logger._instance` between tests via an autouse fixture, because the logger is a process-wide singleton
-- Everything else - ruff select and ignores, import style, line length, pytest `addopts` - lives in `pyproject.toml` and is enforced by `just lint`. Add a targeted `# noqa: RULE` at the site (as `__main__.cli` does) rather than widening the global ignores
+- Everything else - [ruff](https://docs.astral.sh/ruff) select and ignores, import style, line length, [pytest](https://github.com/pytest-dev/pytest) `addopts` - lives in `pyproject.toml` and is enforced by `just lint`. Add a targeted `# noqa: RULE` at the site (as `__main__.cli` does) rather than widening the global ignores
 
 ## Release
 
-Fully automated - **do not bump the version in `pyproject.toml` by hand.** The `Release` workflow is `workflow_dispatch` only; git-cliff derives the next version from the commit history (or takes the `version` input), `uv version` writes it, `CHANGELOG.md` is regenerated, the tag is pushed, and PyPI publication goes through trusted publishing.
+Fully automated - **do not bump the version in `pyproject.toml` by hand.** The `Release` workflow is `workflow_dispatch` only; [git-cliff](https://github.com/orhun/git-cliff) derives the next version from the commit history (or takes the `version` input), `uv version` writes it, `CHANGELOG.md` is regenerated, the tag is pushed, and PyPI publication goes through trusted publishing.
 
-This makes **Conventional Commits load-bearing**: `cliff.toml` sets `filter_unconventional = true`, so a commit that doesn't match a known prefix is dropped from the changelog entirely, and `features_always_bump_minor` / `breaking_always_bump_major` decide the version. Use `<type>(<scope>): <subject>` with scopes like `parsers`, `pypi`, `config`, `cli`. `CONTRIBUTING.md` has the full prefix table, the branch pattern and the CI/CD workflow table.
+This makes **[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) load-bearing**: `cliff.toml` sets `filter_unconventional = true`, so a commit that doesn't match a known prefix is dropped from the changelog entirely, and `features_always_bump_minor` / `breaking_always_bump_major` decide the version. Use `<type>(<scope>): <subject>` with scopes like `parsers`, `pypi`, `config`, `cli`. `CONTRIBUTING.md` has the full prefix table and the branch pattern; the workflow table is in `docs/deployment/ci_cd.md`.
