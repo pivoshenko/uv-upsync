@@ -59,7 +59,7 @@ Concrete examples, API sketches, UI mockups, or references are helpful when rele
 
 ### Local Development
 
-This repo needs [uv](https://docs.astral.sh/uv), which manages Python 3.14 for you, and `just`. The package supports Python 3.10 to 3.14, and CI runs the tests on every minor version in that range.
+This repo needs [uv](https://docs.astral.sh/uv), which manages Python 3.15 for you, and `just`. The package supports Python 3.10 to 3.15, and CI runs the tests on every minor version in that range.
 
 This project uses [`just`](https://github.com/casey/just) as its task runner. Run `just --list` for the full set; these are the ones you need day to day:
 
@@ -95,7 +95,7 @@ Workflows live in `.github/workflows`:
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| CI | Push to `main`, pull requests, `workflow_dispatch` | Four jobs on `ubuntu-26.04-arm`: `ci-leaks` checks out the full history, installs `just` and the pinned betterleaks release, verifies its SHA-256 and runs `just audit-leaks`; `ci-workflows` checks out the repository and audits the workflows with zizmor; the other two install `just` and uv and the project dependencies, then run the `*-package` recipes: `ci-package` pinned to Python 3.14 lints and type-checks the project and audits the locked dependencies; `test-package` runs the tests as a matrix over Python 3.10, 3.11, 3.12, 3.13 and 3.14, so the `requires-python` floor is exercised |
+| CI | Push to `main`, pull requests, `workflow_dispatch` | Four jobs on `ubuntu-26.04-arm`: `ci-leaks` checks out the full history, installs `just` and the pinned betterleaks release, verifies its SHA-256 and runs `just audit-leaks`; `ci-workflows` checks out the repository and audits the workflows with zizmor; the other two install `just` and uv and the project dependencies, then run the `*-package` recipes: `ci-package` pinned to Python 3.15 lints and type-checks the project and audits the locked dependencies; `test-package` runs the tests as a matrix over Python 3.10, 3.11, 3.12, 3.13 and 3.15, so the `requires-python` floor is exercised |
 | Release | `workflow_dispatch` (optional `version` input) | Three chained jobs on `ubuntu-26.04-arm`: `tag` takes the version from the `version` input (must be `MAJOR.MINOR.PATCH`) or derives the next one from the commit history with git-cliff, bumps the project version, regenerates `CHANGELOG.md` and pushes the release commit and its tag to `main`, then uploads the release notes as the `notes` artifact; `release` (needs `tag`) publishes the GitHub Release with those notes; `publish-pypi` (needs `tag` and `release`) builds the package and uploads it to PyPI via trusted publishing |
 
 CI must be green before a pull request is merged.
