@@ -1,6 +1,9 @@
 <p align="center">
   <a href="https://github.com/pivoshenko/uv-upsync">
-    <img alt="uv-upsync - uv tool for automated dependency updates and version bumping in pyproject.toml" src="https://raw.githubusercontent.com/pivoshenko/uv-upsync/main/assets/preview_social_dark.png" width="640" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pivoshenko/uv-upsync/main/assets/preview_readme_dark.svg" />
+      <img alt="uv-upsync - uv tool for automated dependency updates and version bumping in pyproject.toml" src="https://raw.githubusercontent.com/pivoshenko/uv-upsync/main/assets/preview_readme_light.svg" width="640" />
+    </picture>
   </a>
 </p>
 
