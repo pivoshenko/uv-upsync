@@ -22,21 +22,27 @@ jobs:
       tag: v${{ steps.version.outputs.version }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7 # zizmor: ignore[artipacked]
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Install git-cliff
-        uses: orhun/git-cliff-action@v4
-        with:
-          args: --version
-
-      - name: Add git-cliff to PATH
-        run: echo "$RUNNER_TEMP/git-cliff/bin" >> "$GITHUB_PATH"
+        env:
+          GIT_CLIFF_VERSION: 2.14.2
+          GIT_CLIFF_SHA256: 69e208f6e4baef3a0f9b759d5f44223aa9336b86c691072a3d0c98d35a816e69
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLo git-cliff.tar.gz "https://github.com/orhun/git-cliff/releases/download/v${GIT_CLIFF_VERSION}/git-cliff-${GIT_CLIFF_VERSION}-aarch64-unknown-linux-gnu.tar.gz"
+          echo "${GIT_CLIFF_SHA256}  git-cliff.tar.gz" | sha256sum --check
+          tar -xzf git-cliff.tar.gz "git-cliff-${GIT_CLIFF_VERSION}/git-cliff"
+          echo "$PWD/git-cliff-${GIT_CLIFF_VERSION}" >> "$GITHUB_PATH"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          github-token: ""
+          version: 0.13.15
           python-version: "3.15"
 
       - name: Resolve version
@@ -63,9 +69,9 @@ jobs:
         run: uv version "$VERSION"
 
       - name: Generate changelog
-        uses: orhun/git-cliff-action@v4
-        with:
-          args: --tag v${{ steps.version.outputs.version }} --output CHANGELOG.md
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: git-cliff --tag "v${VERSION}" --output CHANGELOG.md
 
       - name: Commit and tag
         env:
@@ -78,7 +84,6 @@ jobs:
             git commit -m "release: v${VERSION}"
           fi
           git tag "v${VERSION}"
-          git push origin main --tags
 
       - name: Generate release notes
         run: git-cliff --latest --strip header --output notes.md
@@ -88,6 +93,13 @@ jobs:
         with:
           name: notes
           path: notes.md
+
+      - name: Push release commit and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin main "refs/tags/$TAG"
 
   release:
     needs: tag
@@ -114,6 +126,7 @@ jobs:
         run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
 
   publish-pypi:
+    environment: release
     needs: [tag, release]
     runs-on: ubuntu-26.04-arm
     permissions:
@@ -127,8 +140,9 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: 0.13.15
           python-version: "3.15"
 
       - name: Build
