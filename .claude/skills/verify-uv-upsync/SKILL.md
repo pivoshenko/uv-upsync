@@ -26,14 +26,14 @@ Launch installs the repo venv if `uv-upsync` is missing (`uv sync --all-groups -
 
 The baseline fixture and the fixed index catalog are what every feature file assumes:
 
-| Specifier in the fixture | Location | Index versions | Default result |
-| --- | --- | --- | --- |
-| `alpha >= 1.0.0 ; python_version >= '3.8'` | `project` | 1.0.0, 1.1.0, 1.2.0, 2.0.0, 2.1.0rc1 | `alpha >= 2.0.0 ; ...` |
-| `pinned==1.0.0` | `project` | 1.0.0, 1.1.0 | Untouched |
-| `widget>=1.0.0` | `project` | 1.0.0, 1.5.0, 1.9.0, 2.0.0 | Held back, conflicts with gadget |
-| `gadget>=1.0.0` | `project` | 1.0.0 (requires `widget<2`) | Up to date |
-| `bravo>=1.0.0,<1.5` | `optional-dependencies.extra` | 1.0.0, 1.4.0, 1.5.2 | `bravo>=1.4.0,<1.5` |
-| `tooling~=0.1.0` | `dependency-groups.dev` | 0.1.0, 0.3.0 | `tooling~=0.3.0` |
+| Specifier in the fixture                   | Location                      | Index versions                       | Default result                   |
+| ------------------------------------------ | ----------------------------- | ------------------------------------ | -------------------------------- |
+| `alpha >= 1.0.0 ; python_version >= '3.8'` | `project`                     | 1.0.0, 1.1.0, 1.2.0, 2.0.0, 2.1.0rc1 | `alpha >= 2.0.0 ; ...`           |
+| `pinned==1.0.0`                            | `project`                     | 1.0.0, 1.1.0                         | Untouched                        |
+| `widget>=1.0.0`                            | `project`                     | 1.0.0, 1.5.0, 1.9.0, 2.0.0           | Held back, conflicts with gadget |
+| `gadget>=1.0.0`                            | `project`                     | 1.0.0 (requires `widget<2`)          | Up to date                       |
+| `bravo>=1.0.0,<1.5`                        | `optional-dependencies.extra` | 1.0.0, 1.4.0, 1.5.2                  | `bravo>=1.4.0,<1.5`              |
+| `tooling~=0.1.0`                           | `dependency-groups.dev`       | 0.1.0, 0.3.0                         | `tooling~=0.3.0`                 |
 
 A comment line sits above `alpha` in the `dependencies` array and must survive every rewrite.
 
