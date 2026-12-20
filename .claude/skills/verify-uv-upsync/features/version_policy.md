@@ -22,8 +22,8 @@ Preconditions:
 - `$S/verify.sh doctor` exits 0
 - `$S/verify.sh reset` has restored the baseline fixture before each bullet
 
-- **Minor cap.** Run `$S/verify.sh drive max-bump-minor -- --max-bump minor`. Exit code `0`. Stdout `Updated alpha v1.0.0 -> v1.2.0`, `Updated widget v1.0.0 -> v1.9.0`, `Updated bravo v1.0.0 -> v1.4.0`, `Updated tooling v0.1.0 -> v0.3.0`, `Locked dependencies`. No held-back warning, because `widget` 1.9.0 is compatible with `gadget`
-- **Patch cap.** Run `$S/verify.sh drive max-bump-patch -- --max-bump patch --dry-run -v`. Exit code `0`. Stdout lists `Skipping alpha >= 1.0.0 ; python_version >= '3.8' (v2.0.0 exceeds --max-bump patch)` and the same line for `widget`, `bravo` and `tooling`, then `Audited 5 dependencies, all up to date`. Empty diff
+- **Minor cap.** Run `$S/verify.sh drive max-bump-minor -- --max-bump minor`. Exit code `0`. Stdout `Resolved 5 packages in <n>ms`, `Updated alpha v1.0.0 -> v1.2.0`, `Updated widget v1.0.0 -> v1.9.0`, `Updated bravo v1.0.0 -> v1.4.0`, `Updated tooling v0.1.0 -> v0.3.0`, `Updated 4 dependencies in pyproject.toml`, `Locked dependencies`. No held-back warning, because `widget` 1.9.0 is compatible with `gadget`
+- **Patch cap.** Run `$S/verify.sh drive max-bump-patch -- --max-bump patch --dry-run -v`. Exit code `0`. Stdout lists `Skipping alpha >= 1.0.0 ; python_version >= '3.8' (v2.0.0 exceeds --max-bump patch)`, `Skipping widget>=1.0.0 (v2.0.0 exceeds --max-bump patch)`, `Skipping bravo>=1.0.0,<1.5 (v1.4.0 exceeds --max-bump patch)` and `Skipping tooling~=0.1.0 (v0.3.0 exceeds --max-bump patch)`, plus `Skipping gadget>=1.0.0 (up to date)`, then `Audited 5 dependencies, all up to date`. Empty diff
 - **Pre-release default.** Run `$S/verify.sh drive stable-only -- --dry-run`. `alpha` goes to `v2.0.0`, never `v2.1.0rc1`
 - **Pre-release on.** Run `$S/verify.sh drive prerelease -- --prerelease --dry-run`. Stdout `Would update alpha v1.0.0 -> v2.1.0rc1`
 - **Proof.** Keep the four evidence dirs, comparing the `alpha` line across them
