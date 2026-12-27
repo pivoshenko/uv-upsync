@@ -45,4 +45,4 @@ Keep implementation details out of the map. Name only user paths, flags, require
 - [Lock strategies](./lock_strategies.md) covers `--strict` rollback, `--resolve` bisection and `--no-lock`
 - [Dependency selection](./dependency_selection.md) covers `--group`, `--all-groups`, `-P`, `--exclude` and the `[tool.uv-upsync]` table
 - [Version policy](./version_policy.md) covers `--max-bump` and `--prerelease`
-- [Output formats](./output_formats.md) covers `--format json`, `--format markdown`, `-q`, `-v`, and failure rendering
+- [Output formats](./output_formats.md) covers `--format json`, `--format markdown`, `-q`, `-v`, `--color`, and failure rendering
